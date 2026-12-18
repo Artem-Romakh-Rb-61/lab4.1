@@ -7,28 +7,61 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <limits.h>
 
-/**
- * Обчислення середнього арифметичного елементів масиву A.
- * Size визначає кількість елементів масиву.
- * Функція повертає середнє значення типу double.
- */
+/* Заповнення цілочисельного масиву за заданою формулою. */
+void fill_int_array(unsigned int *A, unsigned int Size)
+{
+    for (unsigned int j = 0; j < Size; j++)
+        A[j] = Size - (j + 1);
+}
+
+/* Заповнення дійсного масиву за заданою формулою. */
+void fill_float_array(float *B, unsigned int Size)
+{
+    for (unsigned int j = 0; j < Size; j++)
+        B[j] = 5.0f * j + 5.0f;
+}
+
+/* Обчислення середнього арифметичного масиву A. */
 double mean_value(const unsigned int *A, unsigned int Size)
 {
     double sum = 0;
 
-    /* Накопичення суми елементів масиву. */
     for (unsigned int j = 0; j < Size; j++)
         sum += A[j];
 
     return sum / Size;
 }
 
+/* Пошук мінімального елемента масиву A. */
+unsigned int find_min(const unsigned int *A, unsigned int Size)
+{
+    unsigned int min = A[0];
+
+    for (unsigned int j = 1; j < Size; j++)
+        if (A[j] < min)
+            min = A[j];
+
+    return min;
+}
+
+/* Пошук максимального елемента масиву B. */
+float find_max(const float *B, unsigned int Size)
+{
+    float max = B[0];
+
+    for (unsigned int j = 1; j < Size; j++)
+        if (B[j] > max)
+            max = B[j];
+
+    return max;
+}
+
 int main(void)
 {
-    unsigned int Size;
+    unsigned int Size, min_value;
     double average_value;
+    float max_value;
 
     /* Введення та перевірка розміру масивів. */
     printf("Enter array size: ");
@@ -47,36 +80,37 @@ int main(void)
     /* Перевірка успішності виділення пам'яті. */
     if (A == NULL || B == NULL)
     {
+        printf("Memory allocation error!\n");
         free(A);
         free(B);
         return 1;
     }
 
-    /* Заповнення масиву A з клавіатури. */
+    /* Автоматичне формування елементів масивів. */
+    fill_int_array(A, Size);
+    fill_float_array(B, Size);
+
+    /* Виведення елементів цілочисельного масиву. */
+    printf("\nArray A: ");
+
     for (unsigned int j = 0; j < Size; j++)
-    {
-        long long value;
+        printf("%u ", A[j]);
 
-        printf("A[%u] = ", j);
+    /* Виведення елементів дійсного масиву. */
+    printf("\nArray B: ");
 
-        if (scanf("%lld", &value) != 1 ||
-            value < 0 || value > UINT_MAX)
-        {
-            printf("Invalid element!\n");
-            free(A);
-            free(B);
-            return 1;
-        }
+    for (unsigned int j = 0; j < Size; j++)
+        printf("%.2f ", B[j]);
 
-        A[j] = (unsigned int)value;
-        B[j] = 0.0f;
-    }
-
-    /* Обчислення середнього значення масиву A. */
+    /* Обчислення характеристик масивів. */
     average_value = mean_value(A, Size);
+    min_value = find_min(A, Size);
+    max_value = find_max(B, Size);
 
-    /* Виведення результату обчислення. */
-    printf("\nAverage value = %.2f\n", average_value);
+    /* Виведення результатів обробки масивів. */
+    printf("\n\nAverage value A = %.2f\n", average_value);
+    printf("Minimum value A = %u\n", min_value);
+    printf("Maximum value B = %.2f\n", max_value);
 
     /* Звільнення динамічно виділеної пам'яті. */
     free(A);
