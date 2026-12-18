@@ -8,14 +8,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-/* Заповнення цілочисельного масиву за заданою формулою. */
+/* Формування цілочисельного масиву за методичкою. */
 void fill_int_array(unsigned int *A, unsigned int Size)
 {
     for (unsigned int j = 0; j < Size; j++)
         A[j] = Size - (j + 1);
 }
 
-/* Заповнення дійсного масиву за заданою формулою. */
+/* Формування дійсного масиву за методичкою. */
 void fill_float_array(float *B, unsigned int Size)
 {
     for (unsigned int j = 0; j < Size; j++)
@@ -33,7 +33,7 @@ double mean_value(const unsigned int *A, unsigned int Size)
     return sum / Size;
 }
 
-/* Пошук мінімального елемента масиву A. */
+/* Визначення мінімального елемента масиву A. */
 unsigned int find_min(const unsigned int *A, unsigned int Size)
 {
     unsigned int min = A[0];
@@ -45,7 +45,7 @@ unsigned int find_min(const unsigned int *A, unsigned int Size)
     return min;
 }
 
-/* Пошук максимального елемента масиву B. */
+/* Визначення максимального елемента масиву B. */
 float find_max(const float *B, unsigned int Size)
 {
     float max = B[0];
@@ -57,64 +57,92 @@ float find_max(const float *B, unsigned int Size)
     return max;
 }
 
-int main(void)
+/* Виведення сформованих масивів на екран. */
+void print_arrays(const unsigned int *A,
+                  const float *B, unsigned int Size)
 {
-    unsigned int Size, min_value;
-    double average_value;
-    float max_value;
-
-    /* Введення та перевірка розміру масивів. */
-    printf("Enter array size: ");
-
-    if (scanf("%u", &Size) != 1 ||
-        Size == 0 || Size > 10000)
-    {
-        printf("Invalid array size!\n");
-        return 1;
-    }
-
-    /* Динамічне виділення пам'яті для масивів. */
-    unsigned int *A = malloc(Size * sizeof(*A));
-    float *B = malloc(Size * sizeof(*B));
-
-    /* Перевірка успішності виділення пам'яті. */
-    if (A == NULL || B == NULL)
-    {
-        printf("Memory allocation error!\n");
-        free(A);
-        free(B);
-        return 1;
-    }
-
-    /* Автоматичне формування елементів масивів. */
-    fill_int_array(A, Size);
-    fill_float_array(B, Size);
-
-    /* Виведення елементів цілочисельного масиву. */
     printf("\nArray A: ");
 
     for (unsigned int j = 0; j < Size; j++)
         printf("%u ", A[j]);
 
-    /* Виведення елементів дійсного масиву. */
     printf("\nArray B: ");
 
     for (unsigned int j = 0; j < Size; j++)
         printf("%.2f ", B[j]);
 
-    /* Обчислення характеристик масивів. */
-    average_value = mean_value(A, Size);
-    min_value = find_min(A, Size);
-    max_value = find_max(B, Size);
+    printf("\n");
+}
 
-    /* Виведення результатів обробки масивів. */
-    printf("\n\nAverage value A = %.2f\n", average_value);
-    printf("Minimum value A = %u\n", min_value);
-    printf("Maximum value B = %.2f\n", max_value);
+int main(void)
+{
+    unsigned int Size, min_value;
+    double average_value;
+    float max_value;
+    int repeat;
 
-    /* Звільнення динамічно виділеної пам'яті. */
-    free(A);
-    free(B);
+    do
+    {
+        /* Формування заголовка програми. */
+        printf("\n===== LABORATORY WORK 4.1 =====\n");
+        printf("Enter array size (1-10000): ");
+
+        /* Валідація розміру динамічних масивів. */
+        if (scanf("%u", &Size) != 1 ||
+            Size == 0 || Size > 10000)
+        {
+            printf("Invalid array size!\n");
+            return 1;
+        }
+
+        /* Динамічне виділення оперативної пам'яті. */
+        unsigned int *A = malloc(Size * sizeof(*A));
+        float *B = malloc(Size * sizeof(*B));
+
+        /* Контроль успішності виділення пам'яті. */
+        if (A == NULL || B == NULL)
+        {
+            printf("Memory allocation error!\n");
+            free(A);
+            free(B);
+            return 1;
+        }
+
+        /* Заповнення масивів за заданими формулами. */
+        fill_int_array(A, Size);
+        fill_float_array(B, Size);
+
+        /* Виведення початкових даних. */
+        print_arrays(A, B, Size);
+
+        /* Виклик функцій обробки масивів. */
+        average_value = mean_value(A, Size);
+        min_value = find_min(A, Size);
+        max_value = find_max(B, Size);
+
+        /* Формування підсумкових результатів. */
+        printf("\n========== RESULTS ==========\n");
+        printf("Average value A = %.2f\n", average_value);
+        printf("Minimum value A = %u\n", min_value);
+        printf("Maximum value B = %.2f\n", max_value);
+
+        /* Звільнення пам'яті після обробки масивів. */
+        free(A);
+        free(B);
+
+        /* Вибір повторного виконання програми. */
+        printf("\nRepeat (1 - Yes, 0 - No): ");
+
+        if (scanf("%d", &repeat) != 1 ||
+            (repeat != 0 && repeat != 1))
+        {
+            printf("Invalid option!\n");
+            return 1;
+        }
+
+    } while (repeat == 1);
+
+    printf("Program completed successfully.\n");
 
     return 0;
 }
