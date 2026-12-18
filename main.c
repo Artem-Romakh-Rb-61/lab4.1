@@ -7,10 +7,28 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <limits.h>
+
+/**
+ * Обчислення середнього арифметичного елементів масиву A.
+ * Size визначає кількість елементів масиву.
+ * Функція повертає середнє значення типу double.
+ */
+double mean_value(const unsigned int *A, unsigned int Size)
+{
+    double sum = 0;
+
+    /* Накопичення суми елементів масиву. */
+    for (unsigned int j = 0; j < Size; j++)
+        sum += A[j];
+
+    return sum / Size;
+}
 
 int main(void)
 {
     unsigned int Size;
+    double average_value;
 
     /* Введення та перевірка розміру масивів. */
     printf("Enter array size: ");
@@ -22,29 +40,43 @@ int main(void)
         return 1;
     }
 
-    /* Динамічне виділення пам'яті для двох масивів. */
+    /* Динамічне виділення пам'яті для масивів. */
     unsigned int *A = malloc(Size * sizeof(*A));
     float *B = malloc(Size * sizeof(*B));
 
     /* Перевірка успішності виділення пам'яті. */
     if (A == NULL || B == NULL)
     {
-        printf("Memory allocation error!\n");
         free(A);
         free(B);
         return 1;
     }
 
-    /* Ініціалізація елементів початковими значеннями. */
+    /* Заповнення масиву A з клавіатури. */
     for (unsigned int j = 0; j < Size; j++)
     {
-        A[j] = 0;
+        long long value;
+
+        printf("A[%u] = ", j);
+
+        if (scanf("%lld", &value) != 1 ||
+            value < 0 || value > UINT_MAX)
+        {
+            printf("Invalid element!\n");
+            free(A);
+            free(B);
+            return 1;
+        }
+
+        A[j] = (unsigned int)value;
         B[j] = 0.0f;
     }
 
-    /* Виведення інформації про створені масиви. */
-    printf("Arrays created successfully.\n");
-    printf("Array size: %u\n", Size);
+    /* Обчислення середнього значення масиву A. */
+    average_value = mean_value(A, Size);
+
+    /* Виведення результату обчислення. */
+    printf("\nAverage value = %.2f\n", average_value);
 
     /* Звільнення динамічно виділеної пам'яті. */
     free(A);
